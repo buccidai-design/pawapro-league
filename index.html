@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>パワプロ2026 9チームリーグ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>パワプロ2026 9チームリーグ</h1>
+    <p>試合結果・チーム情報・順位表</p>
+  </header>
+  <nav>
+    <a href="index.html" class="active">順位表・概要</a>
+    <a href="teams.html">全チーム一覧</a>
+    <a href="matrix.html">星取表</a>
+  </nav>
+  <div class="container">
+    <div class="card">
+      <h2>順位表</h2>
+      <table id="standings">
+        <thead>
+          <tr>
+            <th>順位</th>
+            <th>チーム</th>
+            <th>勝</th>
+            <th>敗</th>
+            <th>分</th>
+            <th>勝ち点</th>
+            <th>打率</th>
+            <th>防御率</th>
+            <th>得失点</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>チーム紹介</h2>
+      <div class="team-grid" id="team-overview"></div>
+    </div>
+  </div>
+  <footer>
+    パワプロ2026 リーグ戦記録 | GitHub Pagesで公開予定
+  </footer>
+  <script src="data.js"></script>
+  <script>
+    const standings = getStandings();
+    const tbody = document.querySelector("#standings tbody");
+    standings.forEach((team, i) => {
+      const tr = document.createElement("tr");
+      if (i < 3) tr.classList.add(`rank-${i+1}`);
+      tr.innerHTML = `
+        <td>${i+1}</td>
+        <td><a href="team.html?id=${team.id}">${team.name}</a></td>
+        <td>${team.wins}</td>
+        <td>${team.losses}</td>
+        <td>${team.draws}</td>
+        <td><strong>${team.points}</strong></td>
+        <td>${team.battingAvg}</td>
+        <td>${team.era}</td>
+        <td>${team.runDiff > 0 ? "+" : ""}${team.runDiff}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    const overview = document.getElementById("team-overview");
+    teams.forEach(t => {
+      const team = teamStats[t.id];
+      const card = document.createElement("div");
+      card.className = "team-card";
+      card.innerHTML = `
+        <h3>${team.name}</h3>
+        <p>${team.intro}</p>
+        <div class="stats">
+          <span>打率 ${team.battingAvg}</span>
+          <span>防御率 ${team.era}</span>
+        </div>
+        <div class="stats">
+          <span>${team.wins}勝${team.losses}敗${team.draws}分</span>
+          <span>勝ち点 ${team.points}</span>
+        </div>
+        <a href="team.html?id=${team.id}" style="color:var(--navy);font-size:0.9rem;">詳細を見る →</a>
+      `;
+      overview.appendChild(card);
+    });
+  </script>
+</body>
+</html>

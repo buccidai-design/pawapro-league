@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>全チーム一覧 | パワプロ2026</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>パワプロ2026 9チームリーグ</h1>
+    <p>全チーム一覧</p>
+  </header>
+  <nav>
+    <a href="index.html">順位表・概要</a>
+    <a href="teams.html" class="active">全チーム一覧</a>
+    <a href="matrix.html">星取表</a>
+  </nav>
+  <div class="container">
+    <div class="card">
+      <h2>9チーム詳細</h2>
+      <div id="teams-detail"></div>
+    </div>
+  </div>
+  <footer>パワプロ2026 リーグ戦記録</footer>
+  <script src="data.js"></script>
+  <script>
+    const container = document.getElementById("teams-detail");
+    teams.forEach(t => {
+      const team = teamStats[t.id];
+      const div = document.createElement("div");
+      div.className = "card";
+      div.style.marginBottom = "1.5rem";
+      div.innerHTML = `
+        <h3 style="color:var(--carp-red);">${team.name}</h3>
+        <p>${team.intro}</p>
+        <table style="margin-top:0.8rem;">
+          <tr><th>打率</th><th>防御率</th><th>勝敗分</th><th>勝ち点</th><th>得失点</th></tr>
+          <tr>
+            <td>${team.battingAvg}</td>
+            <td>${team.era}</td>
+            <td>${team.wins}勝${team.losses}敗${team.draws}分</td>
+            <td>${team.points}</td>
+            <td>${team.runDiff > 0 ? "+" : ""}${team.runDiff}</td>
+          </tr>
+        </table>
+        <p style="margin-top:0.6rem;"><a href="team.html?id=${team.id}">個別ページへ</a></p>
+      `;
+      container.appendChild(div);
+    });
+  </script>
+</body>
+</html>

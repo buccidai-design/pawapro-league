@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>星取表 | パワプロ2026</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .symbol-cell { font-weight: bold; font-size: 1.1rem; }
+    .score-cell { font-size: 0.75rem; color: #444; }
+    .win { color: #1a7f37; }
+    .loss { color: #c62828; }
+    .draw { color: #666; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>パワプロ2026 9チームリーグ</h1>
+    <p>星取表（上段：記号 / 下段：スコア）</p>
+  </header>
+  <nav>
+    <a href="index.html">順位表・概要</a>
+    <a href="teams.html">全チーム一覧</a>
+    <a href="matrix.html" class="active">星取表</a>
+  </nav>
+  <div class="container">
+    <div class="card">
+      <h2>星取表</h2>
+      <p style="font-size:0.9rem;color:#666;margin-bottom:0.8rem;">
+        上段：○ / ● / △　｜　下段：スコア（自チーム視点）。複数対戦がある場合は縦に並べて表示。
+      </p>
+      <div style="overflow-x:auto;">
+        <table id="matrix"></table>
+      </div>
+    </div>
+  </div>
+  <footer>パワプロ2026 リーグ戦記録</footer>
+  <script src="data.js"></script>
+  <script>
+    const table = document.getElementById("matrix");
+
+    // ヘッダー（上段用）
+    let header = "<tr><th rowspan='2'></th>";
+    teams.forEach(t => header += `<th colspan="1">${t.short}</th>`);
+    header += "<th rowspan='2'>勝</th><th rowspan='2'>敗</th><th rowspan='2'>分</th><th rowspan='2'>点</th></tr>";
+    table.innerHTML = header;
+
+    // 各チーム行（記号行 + スコア行）
+    teams.forEach(team => {
+      const s = teamStats[team.id];
+
+      // 記号の行
+      let symbolRow = `<tr><th rowspan="2">${team.short}</th>`;
+      // スコアの行
+      let scoreRow = `<tr>`;
+
+      teams.forEach(opp => {
+        if (team.id === opp.id) {
+          symbolRow += `<td rowspan="2" style="background:#eee;">-</td>`;
+          // scoreRow には何も入れない（rowspanでカバー）
+        } else {
+          const results = s.vs[opp.id] || [];
+          if (results.length === 0) {
+            symbolRow += `<td></td>`;
+            scoreRow += `<td></td>`;
+          } else {
+            const symbols = results.map(r => {
+              const cls = r.symbol === "○" ? "win" : r.symbol === "●" ? "loss" : "draw";
+              return `<div class="symbol-cell ${cls}">${r.symbol}</div>`;
+            }).join("");
+            const scores = results.map(r => `<div class="score-cell">${r.score}</div>`).join("");
+            symbolRow += `<td>${symbols}</td>`;
+            scoreRow += `<td>${scores}</td>`;
+          }
+        }
+      });
+
+      symbolRow += `<td rowspan="2">${s.wins}</td><td rowspan="2">${s.losses}</td><td rowspan="2">${s.draws}</td><td rowspan="2">${s.points}</td></tr>`;
+      scoreRow += `</tr>`;
+
+      table.innerHTML += symbolRow + scoreRow;
+    });
+  </script>
+</body>
+</html>
