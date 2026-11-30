@@ -50,36 +50,38 @@ function nameToId(name) {
 }
 
 async function loadData() {
+  // まずサンプルデータをセット（確実に表示するため）
+  games = SAMPLE_GAMES;
+
   try {
     const res = await fetch(RESULTS_SHEET_URL, { redirect: "follow" });
-    if (!res.ok) throw new Error("status " + res.status);
-    const csv = await res.text();
-    if (!csv || csv.includes("<html") || csv.includes("エラー")) throw new Error("invalid response");
-
-    const rows = csv.trim().split("\n").map(r => r.split(",").map(c => c.replace(/^"|"$/g, "").trim()));
-    const dataRows = rows.slice(1).filter(r => r[1] && r[2] && nameToId(r[1]) && nameToId(r[2]));
-
-    games = dataRows.map(r => ({
-      date: r[0],
-      home: nameToId(r[1]),
-      away: nameToId(r[2]),
-      homeScore: parseInt(r[3]) || 0,
-      awayScore: parseInt(r[4]) || 0,
-      homeAB: parseInt(r[5]) || 0,
-      homeH: parseInt(r[6]) || 0,
-      awayAB: parseInt(r[8]) || 0,
-      awayH: parseInt(r[9]) || 0,
-      homeIP: parseFloat(r[11]) || 0,
-      homeER: parseInt(r[12]) || 0,
-      awayIP: parseFloat(r[13]) || 0,
-      awayER: parseInt(r[14]) || 0
-    }));
-
-    if (games.length === 0) throw new Error("no valid games");
-    console.log("スプレッドシートから読み込み成功:", games.length, "試合");
+    if (res.ok) {
+      const csv = await res.text();
+      if (csv && !csv.includes("<html") && csv.includes("埼玉")) {
+        const rows = csv.trim().split("\n").map(r => r.split(",").map(c => c.replace(/^"|"$/g, "").trim()));
+        const dataRows = rows.slice(1).filter(r => r[1] && r[2] && nameToId(r[1]) && nameToId(r[2]));
+        if (dataRows.length > 0) {
+          games = dataRows.map(r => ({
+            date: r[0],
+            home: nameToId(r[1]),
+            away: nameToId(r[2]),
+            homeScore: parseInt(r[3]) || 0,
+            awayScore: parseInt(r[4]) || 0,
+            homeAB: parseInt(r[5]) || 0,
+            homeH: parseInt(r[6]) || 0,
+            awayAB: parseInt(r[8]) || 0,
+            awayH: parseInt(r[9]) || 0,
+            homeIP: parseFloat(r[11]) || 0,
+            homeER: parseInt(r[12]) || 0,
+            awayIP: parseFloat(r[13]) || 0,
+            awayER: parseInt(r[14]) || 0
+          }));
+          console.log("スプレッドシートから読み込み成功");
+        }
+      }
+    }
   } catch (e) {
-    console.warn("スプレッドシート読み込み失敗。サンプルデータを使用:", e.message);
-    games = SAMPLE_GAMES;
+    console.warn("スプレッドシート読み込み失敗。サンプルデータを使用");
   }
   calculateStats();
 }
