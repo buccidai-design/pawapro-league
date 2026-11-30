@@ -51,12 +51,13 @@ function nameToId(name) {
 
 async function loadData() {
   try {
-    // 直接読み込みを試す（CORSで失敗する可能性あり）
-    const res = await fetch(RESULTS_SHEET_URL);
-    if (!res.ok) throw new Error("fetch failed");
+    const res = await fetch(RESULTS_SHEET_URL, { redirect: "follow" });
+    if (!res.ok) throw new Error("status " + res.status);
     const csv = await res.text();
+    if (!csv || csv.includes("<html") || csv.includes("エラー")) throw new Error("invalid response");
+
     const rows = csv.trim().split("\n").map(r => r.split(",").map(c => c.replace(/^"|"$/g, "").trim()));
-    const dataRows = rows.slice(1).filter(r => r[1] && r[2]);
+    const dataRows = rows.slice(1).filter(r => r[1] && r[2] && nameToId(r[1]) && nameToId(r[2]));
 
     games = dataRows.map(r => ({
       date: r[0],
@@ -72,12 +73,12 @@ async function loadData() {
       homeER: parseInt(r[12]) || 0,
       awayIP: parseFloat(r[13]) || 0,
       awayER: parseInt(r[14]) || 0
-    })).filter(g => g.home && g.away);
+    }));
 
-    if (games.length === 0) throw new Error("no games");
+    if (games.length === 0) throw new Error("no valid games");
+    console.log("スプレッドシートから読み込み成功:", games.length, "試合");
   } catch (e) {
-    // 読み込み失敗時はサンプルデータを使用
-    console.warn("スプレッドシート読み込み失敗。サンプルデータを使用します。", e);
+    console.warn("スプレッドシート読み込み失敗。サンプルデータを使用:", e.message);
     games = SAMPLE_GAMES;
   }
   calculateStats();
