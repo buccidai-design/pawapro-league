@@ -16,6 +16,9 @@ const teams = [
 // 試合結果スプレッドシートのCSV公開URL
 const RESULTS_SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQzp8xB-5MS-SzPtEsAz3_mEuJ4YxOdpu_RQhXldyv7L_QcHM1qtw8uS8eCdJXIP7ryzDrAJkQ-dg-7/pub?output=csv";
 
+// CORS回避用プロキシ
+const PROXY = "https://corsproxy.io/?";
+
 // オーダー表用（必要に応じて設定）
 window.LINEUP_SHEET_URLS = {
   team1: "",
@@ -44,7 +47,8 @@ function nameToId(name) {
 }
 
 async function loadData() {
-  const res = await fetch(RESULTS_SHEET_URL);
+  const url = PROXY + encodeURIComponent(RESULTS_SHEET_URL);
+  const res = await fetch(url);
   const csv = await res.text();
   const rows = csv.trim().split("\n").map(r => r.split(",").map(c => c.replace(/^"|"$/g, "").trim()));
   

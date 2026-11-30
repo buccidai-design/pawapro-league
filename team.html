@@ -86,7 +86,8 @@
       }
 
       try {
-        const res = await fetch(sheetUrl);
+        const url = (typeof PROXY !== "undefined" ? PROXY : "https://corsproxy.io/?") + encodeURIComponent(sheetUrl);
+        const res = await fetch(url);
         const csv = await res.text();
         const rows = csv.trim().split("\n").map(r => r.split(",").map(c => c.replace(/^"|"$/g, "").trim()));
         
