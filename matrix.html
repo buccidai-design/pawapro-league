@@ -37,49 +37,45 @@
   <footer>パワプロ2026 リーグ戦記録</footer>
   <script src="data.js"></script>
   <script>
-    const table = document.getElementById("matrix");
+    function renderPage() {
+      const table = document.getElementById("matrix");
+      table.innerHTML = "";
 
-    // ヘッダー（上段用）
-    let header = "<tr><th rowspan='2'></th>";
-    teams.forEach(t => header += `<th colspan="1">${t.short}</th>`);
-    header += "<th rowspan='2'>勝</th><th rowspan='2'>敗</th><th rowspan='2'>分</th><th rowspan='2'>点</th></tr>";
-    table.innerHTML = header;
+      let header = "<tr><th rowspan='2'></th>";
+      teams.forEach(t => header += `<th>${t.short}</th>`);
+      header += "<th rowspan='2'>勝</th><th rowspan='2'>敗</th><th rowspan='2'>分</th><th rowspan='2'>点</th></tr>";
+      table.innerHTML = header;
 
-    // 各チーム行（記号行 + スコア行）
-    teams.forEach(team => {
-      const s = teamStats[team.id];
+      teams.forEach(team => {
+        const s = teamStats[team.id];
+        let symbolRow = `<tr><th rowspan="2">${team.short}</th>`;
+        let scoreRow = `<tr>`;
 
-      // 記号の行
-      let symbolRow = `<tr><th rowspan="2">${team.short}</th>`;
-      // スコアの行
-      let scoreRow = `<tr>`;
-
-      teams.forEach(opp => {
-        if (team.id === opp.id) {
-          symbolRow += `<td rowspan="2" style="background:#eee;">-</td>`;
-          // scoreRow には何も入れない（rowspanでカバー）
-        } else {
-          const results = s.vs[opp.id] || [];
-          if (results.length === 0) {
-            symbolRow += `<td></td>`;
-            scoreRow += `<td></td>`;
+        teams.forEach(opp => {
+          if (team.id === opp.id) {
+            symbolRow += `<td rowspan="2" style="background:#eee;">-</td>`;
           } else {
-            const symbols = results.map(r => {
-              const cls = r.symbol === "○" ? "win" : r.symbol === "●" ? "loss" : "draw";
-              return `<div class="symbol-cell ${cls}">${r.symbol}</div>`;
-            }).join("");
-            const scores = results.map(r => `<div class="score-cell">${r.score}</div>`).join("");
-            symbolRow += `<td>${symbols}</td>`;
-            scoreRow += `<td>${scores}</td>`;
+            const results = s.vs[opp.id] || [];
+            if (results.length === 0) {
+              symbolRow += `<td></td>`;
+              scoreRow += `<td></td>`;
+            } else {
+              const symbols = results.map(r => {
+                const cls = r.symbol === "○" ? "win" : r.symbol === "●" ? "loss" : "draw";
+                return `<div class="symbol-cell ${cls}">${r.symbol}</div>`;
+              }).join("");
+              const scores = results.map(r => `<div class="score-cell">${r.score}</div>`).join("");
+              symbolRow += `<td>${symbols}</td>`;
+              scoreRow += `<td>${scores}</td>`;
+            }
           }
-        }
+        });
+
+        symbolRow += `<td rowspan="2">${s.wins}</td><td rowspan="2">${s.losses}</td><td rowspan="2">${s.draws}</td><td rowspan="2">${s.points}</td></tr>`;
+        scoreRow += `</tr>`;
+        table.innerHTML += symbolRow + scoreRow;
       });
-
-      symbolRow += `<td rowspan="2">${s.wins}</td><td rowspan="2">${s.losses}</td><td rowspan="2">${s.draws}</td><td rowspan="2">${s.points}</td></tr>`;
-      scoreRow += `</tr>`;
-
-      table.innerHTML += symbolRow + scoreRow;
-    });
+    }
   </script>
 </body>
 </html>

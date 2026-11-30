@@ -1,6 +1,5 @@
 // パワプロ2026 9チームリーグ データ
-// 【重要】試合結果は games 配列に追記するだけでOK
-// 星取表・勝敗・勝ち点・得失点・順位表は自動計算されます
+// 試合結果・打率・防御率は Googleスプレッドシートから自動取得します
 
 const teams = [
   { id: "team1", name: "埼玉タートルズ", short: "埼玉", intro: "服部。チーム紹介を記入してください。", battingAvg: ".000", era: "0.00" },
@@ -14,14 +13,24 @@ const teams = [
   { id: "team9", name: "奈良タイガース", short: "奈良", intro: "楽天、東浦。チーム紹介を記入してください。", battingAvg: ".000", era: "0.00" }
 ];
 
-// 試合結果をここに追記してください
-// home: 先攻チームID, away: 後攻チームID, homeScore / awayScore: スコア
-const games = [
-  // サンプルを削除済み。実際の試合結果を追加してください
-  // 例: { home: "team1", away: "team2", homeScore: 5, awayScore: 3 },
-];
+// 試合結果スプレッドシートのCSV公開URL
+const RESULTS_SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQzp8xB-5MS-SzPtEsAz3_mEuJ4YxOdpu_RQhXldyv7L_QcHM1qtw8uS8eCdJXIP7ryzDrAJkQ-dg-7/pub?output=csv";
 
-// ===== 以下は自動計算（編集不要） =====
+// オーダー表用（必要に応じて設定）
+window.LINEUP_SHEET_URLS = {
+  team1: "",
+  team2: "",
+  team3: "",
+  team4: "",
+  team5: "",
+  team6: "",
+  team7: "",
+  team8: "",
+  team9: ""
+};
+
+let teamStats = {};
+let games = [];
 
 function getResultSymbol(myScore, oppScore) {
   if (myScore > oppScore) return "○";
@@ -29,18 +38,47 @@ function getResultSymbol(myScore, oppScore) {
   return "△";
 }
 
+function nameToId(name) {
+  const t = teams.find(t => t.name === name || t.short === name);
+  return t ? t.id : null;
+}
+
+async function loadData() {
+  const res = await fetch(RESULTS_SHEET_URL);
+  const csv = await res.text();
+  const rows = csv.trim().split("\n").map(r => r.split(",").map(c => c.replace(/^"|"$/g, "").trim()));
+  
+  // ヘッダーをスキップ
+  const dataRows = rows.slice(1).filter(r => r[1] && r[2]); // 先攻・後攻が入っている行のみ
+
+  games = dataRows.map(r => ({
+    date: r[0],
+    home: nameToId(r[1]),
+    away: nameToId(r[2]),
+    homeScore: parseInt(r[3]) || 0,
+    awayScore: parseInt(r[4]) || 0,
+    homeAB: parseInt(r[5]) || 0,
+    homeH: parseInt(r[6]) || 0,
+    awayAB: parseInt(r[8]) || 0,
+    awayH: parseInt(r[9]) || 0,
+    homeIP: parseFloat(r[11]) || 0,
+    homeER: parseInt(r[12]) || 0,
+    awayIP: parseFloat(r[13]) || 0,
+    awayER: parseInt(r[14]) || 0
+  })).filter(g => g.home && g.away);
+
+  calculateStats();
+}
+
 function calculateStats() {
   const stats = {};
   teams.forEach(t => {
     stats[t.id] = {
       ...t,
-      wins: 0,
-      losses: 0,
-      draws: 0,
-      points: 0,
-      runsFor: 0,
-      runsAgainst: 0,
-      runDiff: 0,
+      wins: 0, losses: 0, draws: 0, points: 0,
+      runsFor: 0, runsAgainst: 0, runDiff: 0,
+      totalAB: 0, totalH: 0,
+      totalIP: 0, totalER: 0,
       vs: {}
     };
     teams.forEach(opp => {
@@ -57,6 +95,16 @@ function calculateStats() {
     home.runsAgainst += g.awayScore;
     away.runsFor += g.awayScore;
     away.runsAgainst += g.homeScore;
+
+    home.totalAB += g.homeAB;
+    home.totalH += g.homeH;
+    away.totalAB += g.awayAB;
+    away.totalH += g.awayH;
+
+    home.totalIP += g.homeIP;
+    home.totalER += g.homeER;
+    away.totalIP += g.awayIP;
+    away.totalER += g.awayER;
 
     if (g.homeScore > g.awayScore) {
       home.wins++; home.points += 3;
@@ -81,12 +129,12 @@ function calculateStats() {
 
   Object.values(stats).forEach(s => {
     s.runDiff = s.runsFor - s.runsAgainst;
+    s.battingAvg = s.totalAB > 0 ? (s.totalH / s.totalAB).toFixed(3).replace(/^0/, "") : ".000";
+    s.era = s.totalIP > 0 ? ((s.totalER * 9) / s.totalIP).toFixed(2) : "0.00";
   });
 
-  return stats;
+  teamStats = stats;
 }
-
-const teamStats = calculateStats();
 
 function getStandings() {
   return Object.values(teamStats).sort((a, b) => {
@@ -95,3 +143,9 @@ function getStandings() {
     return b.wins - a.wins;
   });
 }
+
+// ページ読み込み時にデータを取得
+document.addEventListener("DOMContentLoaded", async () => {
+  await loadData();
+  if (typeof renderPage === "function") renderPage();
+});
