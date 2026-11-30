@@ -160,12 +160,13 @@ function getStandings() {
   });
 }
 
-// 初期データとしてサンプルをセット
+// ===== 初期化（同期） =====
 games = SAMPLE_GAMES;
 calculateStats();
 
-// ページ読み込み時にスプレッドシートから更新を試みる
-document.addEventListener("DOMContentLoaded", async () => {
-  await loadData();
-  if (typeof renderPage === "function") renderPage();
+// スプレッドシートから更新を試みる（非同期）
+document.addEventListener("DOMContentLoaded", () => {
+  loadData().then(() => {
+    if (typeof renderPage === "function") renderPage();
+  });
 });
