@@ -54,8 +54,8 @@
             <div class="match-date">${g.date || ""}</div>
             <div class="match-teams">${home.name} vs ${away.name}</div>
             <div class="match-score">${g.homeScore} - ${g.awayScore}</div>
-            <div style="margin-top:0.4rem;font-size:0.95rem;color:#555;">
-              安打：${home.name} ${g.homeH || 0}本　／　${away.name} ${g.awayH || 0}本
+            <div style="margin-top:0.5rem; font-size:0.95rem; color:#444;">
+              安打数　${home.short || home.name}：${g.homeH}本　　${away.short || away.name}：${g.awayH}本
             </div>
           </div>
         `;
