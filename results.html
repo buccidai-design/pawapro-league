@@ -62,23 +62,24 @@
       container.innerHTML = "<p>読み込み中...</p>";
       try {
         const res = await fetch(RESULTS_SHEET_URL);
+        const status = res.status;
         const csv = await res.text();
         
-        // デバッグ用
-        console.log("取得データ:", csv.substring(0, 200));
+        let debug = `<p style="font-size:0.85rem;color:#666;">ステータス: ${status} / データ長: ${csv.length}文字</p>`;
         
-        if (!csv || csv.includes("<html") || csv.includes("<!DOCTYPE")) {
-          container.innerHTML = "<p>スプレッドシートの公開設定を確認してください。</p>";
+        if (!csv || csv.length < 10) {
+          container.innerHTML = debug + "<p>データが取得できませんでした。</p>";
+          return;
+        }
+        if (csv.includes("<html") || csv.includes("<!DOCTYPE")) {
+          container.innerHTML = debug + "<p>HTMLが返されました。公開設定を確認してください。</p>";
           return;
         }
 
         const lines = csv.trim().split(/\r?\n/);
-        if (lines.length < 2) {
-          container.innerHTML = "<p>データが空です。</p>";
-          return;
-        }
-
-        let html = "";
+        debug += `<p style="font-size:0.85rem;color:#666;">行数: ${lines.length}</p>`;
+        
+        let html = debug;
         let count = 0;
         for (let i = 1; i < lines.length; i++) {
           const cols = lines[i].split(",").map(c => c.replace(/^"|"$/g, "").trim());
@@ -95,13 +96,11 @@
         }
         
         if (count === 0) {
-          container.innerHTML = `<p>試合データが見つかりませんでした。（行数: ${lines.length}）</p>`;
-        } else {
-          container.innerHTML = html;
+          html += `<p>有効な試合データがありません。最初の行: ${lines[0] || "(空)"}</p>`;
         }
+        container.innerHTML = html;
       } catch (e) {
-        container.innerHTML = `<p>読み込みエラー: ${e.message}</p>`;
-        console.error(e);
+        container.innerHTML = `<p style="color:red;">エラー: ${e.message}</p>`;
       }
     }
 
