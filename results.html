@@ -16,8 +16,6 @@
     .match-date { color: #666; font-size: 0.9rem; }
     .match-teams { font-size: 1.1rem; font-weight: bold; margin: 0.4rem 0; }
     .match-score { font-size: 1.4rem; color: #c62828; font-weight: bold; }
-    .video-wrap { margin-top: 0.8rem; }
-    .video-wrap iframe { width: 100%; max-width: 560px; height: 315px; border: none; border-radius: 6px; }
   </style>
 </head>
 <body>
@@ -34,77 +32,33 @@
   <div class="container">
     <div class="card">
       <h2>試合結果一覧</h2>
-      <div id="matches">読み込み中...</div>
+      <div id="matches"><p>読み込み中...</p></div>
     </div>
   </div>
   <footer>パワプロ2026 リーグ戦記録</footer>
+  <script src="data.js"></script>
   <script>
-    const RESULTS_SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQzp8xB-5MS-SzPtEsAz3_mEuJ4YxOdpu_RQhXldyv7L_QcHM1qtw8uS8eCdJXIP7ryzDrAJkQ-dg-7/pub?output=csv";
-    const teams = [
-      { id: "team1", name: "埼玉タートルズ" },
-      { id: "team2", name: "星300スワローズ" },
-      { id: "team3", name: "明治増田生命カープ" },
-      { id: "team4", name: "イワブチタイガース" },
-      { id: "team5", name: "ミヤマノナガエーズ" },
-      { id: "team6", name: "中日ドベゴンズ" },
-      { id: "team7", name: "タカハマ学園" },
-      { id: "team8", name: "横浜ベイエリア55" },
-      { id: "team9", name: "奈良タイガース" }
-    ];
-
-    function nameToId(name) {
-      const t = teams.find(t => t.name === name);
-      return t ? t.id : null;
-    }
-
-    async function loadResults() {
+    function renderPage() {
       const container = document.getElementById("matches");
-      container.innerHTML = "<p>読み込み中...</p>";
-      try {
-        const res = await fetch(RESULTS_SHEET_URL);
-        const status = res.status;
-        const csv = await res.text();
-        
-        let debug = `<p style="font-size:0.85rem;color:#666;">ステータス: ${status} / データ長: ${csv.length}文字</p>`;
-        
-        if (!csv || csv.length < 10) {
-          container.innerHTML = debug + "<p>データが取得できませんでした。</p>";
-          return;
-        }
-        if (csv.includes("<html") || csv.includes("<!DOCTYPE")) {
-          container.innerHTML = debug + "<p>HTMLが返されました。公開設定を確認してください。</p>";
-          return;
-        }
-
-        const lines = csv.trim().split(/\r?\n/);
-        debug += `<p style="font-size:0.85rem;color:#666;">行数: ${lines.length}</p>`;
-        
-        let html = debug;
-        let count = 0;
-        for (let i = 1; i < lines.length; i++) {
-          const cols = lines[i].split(",").map(c => c.replace(/^"|"$/g, "").trim());
-          if (!cols[1] || !cols[2]) continue;
-          
-          count++;
-          html += `
-            <div class="match-card">
-              <div class="match-date">${cols[0] || ""}</div>
-              <div class="match-teams">${cols[1]} vs ${cols[2]}</div>
-              <div class="match-score">${cols[3] || "0"} - ${cols[4] || "0"}</div>
-            </div>
-          `;
-        }
-        
-        if (count === 0) {
-          html += `<p>有効な試合データがありません。最初の行: ${lines[0] || "(空)"}</p>`;
-        }
-        container.innerHTML = html;
-      } catch (e) {
-        container.innerHTML = `<p style="color:red;">エラー: ${e.message}</p>`;
+      if (!games || games.length === 0) {
+        container.innerHTML = "<p>試合結果がありません。</p>";
+        return;
       }
+      let html = "";
+      games.slice().reverse().forEach(g => {
+        const home = teams.find(t => t.id === g.home);
+        const away = teams.find(t => t.id === g.away);
+        if (!home || !away) return;
+        html += `
+          <div class="match-card">
+            <div class="match-date">${g.date || ""}</div>
+            <div class="match-teams">${home.name} vs ${away.name}</div>
+            <div class="match-score">${g.homeScore} - ${g.awayScore}</div>
+          </div>
+        `;
+      });
+      container.innerHTML = html || "<p>試合結果がありません。</p>";
     }
-
-    loadResults();
   </script>
 </body>
 </html>
