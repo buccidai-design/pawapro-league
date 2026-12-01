@@ -120,5 +120,11 @@
       }
     }
   </script>
+  <script>
+    // data.js の読み込み完了後に描画を試みる
+    if (typeof teamStats !== "undefined" && Object.keys(teamStats).length > 0) {
+      renderPage();
+    }
+  </script>
 </body>
 </html>
