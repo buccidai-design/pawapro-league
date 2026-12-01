@@ -40,16 +40,15 @@
   <footer>パワプロ2026 リーグ戦記録</footer>
   <script src="data.js"></script>
   <script>
-    function renderPage() {
+    function renderResults() {
       const container = document.getElementById("matches");
+      if (!container) return;
       if (!games || games.length === 0) {
         container.innerHTML = "<p>試合結果がありません。</p>";
         return;
       }
 
-      // 日付の新しい順にソート
       const sorted = [...games].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-
       let html = "";
       sorted.forEach(g => {
         const homeTeam = teams.find(t => t.id === g.home);
@@ -68,13 +67,19 @@
       container.innerHTML = html || "<p>試合結果がありません。</p>";
     }
 
-    if (typeof games !== "undefined") renderPage();
-  </script>
-  <script>
-    // データ読み込み完了後に再描画
+    // data.js の loadData 完了を待つ
+    const check = setInterval(() => {
+      if (typeof games !== "undefined" && games.length >= 0) {
+        clearInterval(check);
+        renderResults();
+      }
+    }, 200);
+
+    // 3秒経ってもダメなら強制表示
     setTimeout(() => {
-      if (typeof renderPage === "function") renderPage();
-    }, 500);
+      clearInterval(check);
+      renderResults();
+    }, 3000);
   </script>
 </body>
 </html>
