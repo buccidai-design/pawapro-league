@@ -59,41 +59,48 @@
 
     async function loadResults() {
       const container = document.getElementById("matches");
+      container.innerHTML = "<p>読み込み中...</p>";
       try {
         const res = await fetch(RESULTS_SHEET_URL);
         const csv = await res.text();
-        const lines = csv.trim().split("\n");
         
+        // デバッグ用
+        console.log("取得データ:", csv.substring(0, 200));
+        
+        if (!csv || csv.includes("<html") || csv.includes("<!DOCTYPE")) {
+          container.innerHTML = "<p>スプレッドシートの公開設定を確認してください。</p>";
+          return;
+        }
+
+        const lines = csv.trim().split(/\r?\n/);
         if (lines.length < 2) {
-          container.innerHTML = "<p>試合結果がありません。</p>";
+          container.innerHTML = "<p>データが空です。</p>";
           return;
         }
 
         let html = "";
-        // ヘッダーをスキップして逆順で表示
-        for (let i = lines.length - 1; i >= 1; i--) {
+        let count = 0;
+        for (let i = 1; i < lines.length; i++) {
           const cols = lines[i].split(",").map(c => c.replace(/^"|"$/g, "").trim());
-          if (cols.length < 5 || !cols[1] || !cols[2]) continue;
+          if (!cols[1] || !cols[2]) continue;
           
-          const date = cols[0] || "";
-          const home = cols[1];
-          const away = cols[2];
-          const hs = cols[3] || "0";
-          const as = cols[4] || "0";
-          const video = cols[15] || "";
-
+          count++;
           html += `
             <div class="match-card">
-              <div class="match-date">${date}</div>
-              <div class="match-teams">${home} vs ${away}</div>
-              <div class="match-score">${hs} - ${as}</div>
-              ${video ? `<div class="video-wrap">${video}</div>` : ""}
+              <div class="match-date">${cols[0] || ""}</div>
+              <div class="match-teams">${cols[1]} vs ${cols[2]}</div>
+              <div class="match-score">${cols[3] || "0"} - ${cols[4] || "0"}</div>
             </div>
           `;
         }
-        container.innerHTML = html || "<p>試合結果がありません。</p>";
+        
+        if (count === 0) {
+          container.innerHTML = `<p>試合データが見つかりませんでした。（行数: ${lines.length}）</p>`;
+        } else {
+          container.innerHTML = html;
+        }
       } catch (e) {
-        container.innerHTML = "<p>データの読み込みに失敗しました。</p>";
+        container.innerHTML = `<p>読み込みエラー: ${e.message}</p>`;
         console.error(e);
       }
     }
