@@ -62,22 +62,25 @@
       try {
         const res = await fetch(RESULTS_SHEET_URL);
         const csv = await res.text();
-        const rows = csv.trim().split("\n").map(r => r.split(",").map(c => c.replace(/^"|"$/g, "").trim()));
-        const dataRows = rows.slice(1).filter(r => r[1] && r[2]);
-
-        if (dataRows.length === 0) {
+        const lines = csv.trim().split("\n");
+        
+        if (lines.length < 2) {
           container.innerHTML = "<p>試合結果がありません。</p>";
           return;
         }
 
         let html = "";
-        dataRows.reverse().forEach(r => {
-          const home = r[1];
-          const away = r[2];
-          const hs = r[3] || "0";
-          const as = r[4] || "0";
-          const date = r[0] || "";
-          const video = r[15] || "";
+        // ヘッダーをスキップして逆順で表示
+        for (let i = lines.length - 1; i >= 1; i--) {
+          const cols = lines[i].split(",").map(c => c.replace(/^"|"$/g, "").trim());
+          if (cols.length < 5 || !cols[1] || !cols[2]) continue;
+          
+          const date = cols[0] || "";
+          const home = cols[1];
+          const away = cols[2];
+          const hs = cols[3] || "0";
+          const as = cols[4] || "0";
+          const video = cols[15] || "";
 
           html += `
             <div class="match-card">
@@ -87,10 +90,11 @@
               ${video ? `<div class="video-wrap">${video}</div>` : ""}
             </div>
           `;
-        });
-        container.innerHTML = html;
+        }
+        container.innerHTML = html || "<p>試合結果がありません。</p>";
       } catch (e) {
         container.innerHTML = "<p>データの読み込みに失敗しました。</p>";
+        console.error(e);
       }
     }
 
