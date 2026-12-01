@@ -13,7 +13,7 @@ const teams = [
   { id: "team9", name: "奈良タイガース", short: "奈良", intro: "楽天、東浦。チーム紹介を記入してください。" }
 ];
 
-// ★ここを自分のスプレッドシートの公開CSV URLに変更してください
+// ★試合結果シートの公開CSV URL
 const RESULTS_SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQzp8xB-5MS-SzPtEsAz3_mEuJ4YxOdpu_RQhXldyv7L_QcHM1qtw8uS8eCdJXIP7ryzDrAJkQ-dg-7/pub?output=csv";
 
 let teamStats = {};
@@ -98,7 +98,12 @@ function getStandings() {
 async function loadData() {
   try {
     const res = await fetch(RESULTS_SHEET_URL);
+    if (!res.ok) throw new Error("HTTP " + res.status);
     const csv = await res.text();
+    if (!csv || csv.includes("<!DOCTYPE") || csv.includes("<html")) {
+      throw new Error("HTMLが返されました");
+    }
+
     const rows = csv.trim().split("\n").map(r => r.split(",").map(c => c.replace(/^"|"$/g, "").trim()));
     const dataRows = rows.slice(1).filter(r => r[1] && r[2]);
 
@@ -121,8 +126,11 @@ async function loadData() {
     calculateStats();
     if (typeof renderPage === "function") renderPage();
   } catch (e) {
-    console.error("読み込み失敗", e);
-    document.body.insertAdjacentHTML("afterbegin", '<p style="background:#fee;padding:1rem;text-align:center;">データの読み込みに失敗しました</p>');
+    console.error(e);
+    const msg = document.createElement("div");
+    msg.style.cssText = "background:#fee;color:#c00;padding:1rem;text-align:center;margin:1rem;";
+    msg.textContent = "スプレッドシートの読み込みに失敗しました。公開設定を確認してください。";
+    document.body.prepend(msg);
   }
 }
 
