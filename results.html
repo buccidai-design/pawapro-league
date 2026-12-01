@@ -70,5 +70,11 @@
 
     if (typeof games !== "undefined") renderPage();
   </script>
+  <script>
+    // データ読み込み完了後に再描画
+    setTimeout(() => {
+      if (typeof renderPage === "function") renderPage();
+    }, 500);
+  </script>
 </body>
 </html>
