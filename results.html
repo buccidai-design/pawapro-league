@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>試合結果 | パワプロ2026</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .match-card {
+      background: #fff;
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .match-date { color: #666; font-size: 0.9rem; }
+    .match-teams { font-size: 1.1rem; font-weight: bold; margin: 0.4rem 0; }
+    .match-score { font-size: 1.4rem; color: #c62828; font-weight: bold; }
+    .video-wrap { margin-top: 0.8rem; }
+    .video-wrap iframe { width: 100%; max-width: 560px; height: 315px; border: none; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>パワプロ2026 9チームリーグ</h1>
+    <p>試合結果</p>
+  </header>
+  <nav>
+    <a href="index.html">順位表・概要</a>
+    <a href="teams.html">全チーム一覧</a>
+    <a href="matrix.html">星取表</a>
+    <a href="results.html" class="active">試合結果</a>
+  </nav>
+  <div class="container">
+    <div class="card">
+      <h2>試合結果一覧</h2>
+      <div id="matches">読み込み中...</div>
+    </div>
+  </div>
+  <footer>パワプロ2026 リーグ戦記録</footer>
+  <script src="data.js"></script>
+  <script>
+    function renderPage() {
+      const container = document.getElementById("matches");
+      if (!games || games.length === 0) {
+        container.innerHTML = "<p>試合結果がありません。</p>";
+        return;
+      }
+
+      // 日付の新しい順にソート
+      const sorted = [...games].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+      let html = "";
+      sorted.forEach(g => {
+        const homeTeam = teams.find(t => t.id === g.home);
+        const awayTeam = teams.find(t => t.id === g.away);
+        if (!homeTeam || !awayTeam) return;
+
+        html += `
+          <div class="match-card">
+            <div class="match-date">${g.date || ""}</div>
+            <div class="match-teams">${homeTeam.name} vs ${awayTeam.name}</div>
+            <div class="match-score">${g.homeScore} - ${g.awayScore}</div>
+            ${g.video ? `<div class="video-wrap">${g.video}</div>` : ""}
+          </div>
+        `;
+      });
+      container.innerHTML = html || "<p>試合結果がありません。</p>";
+    }
+
+    if (typeof games !== "undefined") renderPage();
+  </script>
+</body>
+</html>

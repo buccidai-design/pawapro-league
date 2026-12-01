@@ -123,7 +123,8 @@ async function loadData() {
       homeIP: parseFloat(r[11]) || 0,
       homeER: parseInt(r[12]) || 0,
       awayIP: parseFloat(r[13]) || 0,
-      awayER: parseInt(r[14]) || 0
+      awayER: parseInt(r[14]) || 0,
+      video: r[15] || ""  // 備考欄にYouTube埋め込みコードなどを入れる
     })).filter(g => g.home && g.away);
 
     calculateStats();
