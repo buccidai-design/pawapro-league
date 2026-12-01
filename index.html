@@ -49,6 +49,7 @@
     function renderPage() {
       const standings = getStandings();
       const tbody = document.querySelector("#standings tbody");
+      if (!tbody) return;
       tbody.innerHTML = "";
       standings.forEach((team, i) => {
         const tr = document.createElement("tr");
@@ -68,26 +69,32 @@
       });
 
       const overview = document.getElementById("team-overview");
-      overview.innerHTML = "";
-      teams.forEach(t => {
-        const team = teamStats[t.id];
-        const card = document.createElement("div");
-        card.className = "team-card";
-        card.innerHTML = `
-          <h3>${team.name}</h3>
-          <p>${team.intro}</p>
-          <div class="stats">
-            <span>打率 ${team.battingAvg}</span>
-            <span>防御率 ${team.era}</span>
-          </div>
-          <div class="stats">
-            <span>${team.wins}勝${team.losses}敗${team.draws}分</span>
-            <span>勝ち点 ${team.points}</span>
-          </div>
-          <a href="team.html?id=${team.id}" style="color:var(--navy);font-size:0.9rem;">詳細を見る →</a>
-        `;
-        overview.appendChild(card);
-      });
+      if (overview) {
+        overview.innerHTML = "";
+        teams.forEach(t => {
+          const team = teamStats[t.id];
+          const card = document.createElement("div");
+          card.className = "team-card";
+          card.innerHTML = `
+            <h3>${team.name}</h3>
+            <p>${team.intro}</p>
+            <div class="stats">
+              <span>打率 ${team.battingAvg}</span>
+              <span>防御率 ${team.era}</span>
+            </div>
+            <div class="stats">
+              <span>${team.wins}勝${team.losses}敗${team.draws}分</span>
+              <span>勝ち点 ${team.points}</span>
+            </div>
+            <a href="team.html?id=${team.id}" style="color:var(--navy);font-size:0.9rem;">詳細を見る →</a>
+          `;
+          overview.appendChild(card);
+        });
+      }
+    }
+    // データが既に準備できていれば即描画
+    if (typeof teamStats !== "undefined" && Object.keys(teamStats).length > 0) {
+      renderPage();
     }
   </script>
 </body>

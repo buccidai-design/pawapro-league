@@ -1,39 +1,20 @@
 // パワプロ2026 9チームリーグ データ
-// 試合結果・打率・防御率は Googleスプレッドシートから自動取得します
+// 試合結果は Googleスプレッドシートの公開CSVから読み込みます
 
 const teams = [
-  { id: "team1", name: "埼玉タートルズ", short: "埼玉", intro: "服部。チーム紹介を記入してください。", battingAvg: ".000", era: "0.00" },
-  { id: "team2", name: "星300スワローズ", short: "星300", intro: "平塩。チーム紹介を記入してください。", battingAvg: ".000", era: "0.00" },
-  { id: "team3", name: "明治増田生命カープ", short: "増田", intro: "増田。チーム紹介を記入してください。", battingAvg: ".000", era: "0.00" },
-  { id: "team4", name: "イワブチタイガース", short: "イワブチ", intro: "岩渕。チーム紹介を記入してください。", battingAvg: ".000", era: "0.00" },
-  { id: "team5", name: "ミヤマノナガエーズ", short: "ナガエ", intro: "日ハム、ながえ。チーム紹介を記入してください。", battingAvg: ".000", era: "0.00" },
-  { id: "team6", name: "中日ドベゴンズ", short: "ドベ", intro: "鳥居。チーム紹介を記入してください。", battingAvg: ".000", era: "0.00" },
-  { id: "team7", name: "タカハマ学園", short: "タカハマ", intro: "オリックス、高濱。チーム紹介を記入してください。", battingAvg: ".000", era: "0.00" },
-  { id: "team8", name: "横浜ベイエリア55", short: "横浜55", intro: "田淵。チーム紹介を記入してください。", battingAvg: ".000", era: "0.00" },
-  { id: "team9", name: "奈良タイガース", short: "奈良", intro: "楽天、東浦。チーム紹介を記入してください。", battingAvg: ".000", era: "0.00" }
+  { id: "team1", name: "埼玉タートルズ", short: "埼玉", intro: "服部。チーム紹介を記入してください。" },
+  { id: "team2", name: "星300スワローズ", short: "星300", intro: "平塩。チーム紹介を記入してください。" },
+  { id: "team3", name: "明治増田生命カープ", short: "増田", intro: "増田。チーム紹介を記入してください。" },
+  { id: "team4", name: "イワブチタイガース", short: "イワブチ", intro: "岩渕。チーム紹介を記入してください。" },
+  { id: "team5", name: "ミヤマノナガエーズ", short: "ナガエ", intro: "日ハム、ながえ。チーム紹介を記入してください。" },
+  { id: "team6", name: "中日ドベゴンズ", short: "ドベ", intro: "鳥居。チーム紹介を記入してください。" },
+  { id: "team7", name: "タカハマ学園", short: "タカハマ", intro: "オリックス、高濱。チーム紹介を記入してください。" },
+  { id: "team8", name: "横浜ベイエリア55", short: "横浜55", intro: "田淵。チーム紹介を記入してください。" },
+  { id: "team9", name: "奈良タイガース", short: "奈良", intro: "楽天、東浦。チーム紹介を記入してください。" }
 ];
 
-// Apps Script ウェブアプリのURL（スプレッドシート連携用）
-const RESULTS_SHEET_URL = "https://script.google.com/macros/s/AKfycbz4gCQKl2xjVXMCaksV4HdkGBPSC0ezXnvFX9pHw0OB3AGGYC5q0lZw4aon7nkWZwWp/exec";
-
-// 動作確認用のサンプル試合（スプレッドシート読み込み失敗時のフォールバック）
-const SAMPLE_GAMES = [
-  { date: "2026/12/01", home: "team1", away: "team2", homeScore: 5, awayScore: 3, homeAB: 35, homeH: 10, awayAB: 32, awayH: 7, homeIP: 9, homeER: 3, awayIP: 8, awayER: 5 },
-  { date: "2026/12/01", home: "team3", away: "team4", homeScore: 2, awayScore: 4, homeAB: 30, homeH: 6, awayAB: 33, awayH: 9, homeIP: 8, homeER: 4, awayIP: 9, awayER: 2 }
-];
-
-// オーダー表用（必要に応じて設定）
-window.LINEUP_SHEET_URLS = {
-  team1: "",
-  team2: "",
-  team3: "",
-  team4: "",
-  team5: "",
-  team6: "",
-  team7: "",
-  team8: "",
-  team9: ""
-};
+// ★ここを自分のスプレッドシートの公開CSV URLに変更してください
+const RESULTS_SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQzp8xB-5MS-SzPtEsAz3_mEuJ4YxOdpu_RQhXldyv7L_QcHM1qtw8uS8eCdJXIP7ryzDrAJkQ-dg-7/pub?output=csv";
 
 let teamStats = {};
 let games = [];
@@ -49,43 +30,6 @@ function nameToId(name) {
   return t ? t.id : null;
 }
 
-async function loadData() {
-  // まずサンプルデータをセット（確実に表示するため）
-  games = SAMPLE_GAMES;
-
-  try {
-    const res = await fetch(RESULTS_SHEET_URL, { redirect: "follow" });
-    if (res.ok) {
-      const csv = await res.text();
-      if (csv && !csv.includes("<html") && csv.includes("埼玉")) {
-        const rows = csv.trim().split("\n").map(r => r.split(",").map(c => c.replace(/^"|"$/g, "").trim()));
-        const dataRows = rows.slice(1).filter(r => r[1] && r[2] && nameToId(r[1]) && nameToId(r[2]));
-        if (dataRows.length > 0) {
-          games = dataRows.map(r => ({
-            date: r[0],
-            home: nameToId(r[1]),
-            away: nameToId(r[2]),
-            homeScore: parseInt(r[3]) || 0,
-            awayScore: parseInt(r[4]) || 0,
-            homeAB: parseInt(r[5]) || 0,
-            homeH: parseInt(r[6]) || 0,
-            awayAB: parseInt(r[8]) || 0,
-            awayH: parseInt(r[9]) || 0,
-            homeIP: parseFloat(r[11]) || 0,
-            homeER: parseInt(r[12]) || 0,
-            awayIP: parseFloat(r[13]) || 0,
-            awayER: parseInt(r[14]) || 0
-          }));
-          console.log("スプレッドシートから読み込み成功");
-        }
-      }
-    }
-  } catch (e) {
-    console.warn("スプレッドシート読み込み失敗。サンプルデータを使用");
-  }
-  calculateStats();
-}
-
 function calculateStats() {
   const stats = {};
   teams.forEach(t => {
@@ -93,8 +37,7 @@ function calculateStats() {
       ...t,
       wins: 0, losses: 0, draws: 0, points: 0,
       runsFor: 0, runsAgainst: 0, runDiff: 0,
-      totalAB: 0, totalH: 0,
-      totalIP: 0, totalER: 0,
+      totalAB: 0, totalH: 0, totalIP: 0, totalER: 0,
       vs: {}
     };
     teams.forEach(opp => {
@@ -111,16 +54,14 @@ function calculateStats() {
     home.runsAgainst += g.awayScore;
     away.runsFor += g.awayScore;
     away.runsAgainst += g.homeScore;
-
-    home.totalAB += g.homeAB;
-    home.totalH += g.homeH;
-    away.totalAB += g.awayAB;
-    away.totalH += g.awayH;
-
-    home.totalIP += g.homeIP;
-    home.totalER += g.homeER;
-    away.totalIP += g.awayIP;
-    away.totalER += g.awayER;
+    home.totalAB += g.homeAB || 0;
+    home.totalH += g.homeH || 0;
+    away.totalAB += g.awayAB || 0;
+    away.totalH += g.awayH || 0;
+    home.totalIP += g.homeIP || 0;
+    home.totalER += g.homeER || 0;
+    away.totalIP += g.awayIP || 0;
+    away.totalER += g.awayER || 0;
 
     if (g.homeScore > g.awayScore) {
       home.wins++; home.points += 3;
@@ -133,14 +74,8 @@ function calculateStats() {
       away.draws++; away.points += 1;
     }
 
-    home.vs[g.away].push({
-      score: `${g.homeScore}-${g.awayScore}`,
-      symbol: getResultSymbol(g.homeScore, g.awayScore)
-    });
-    away.vs[g.home].push({
-      score: `${g.awayScore}-${g.homeScore}`,
-      symbol: getResultSymbol(g.awayScore, g.homeScore)
-    });
+    home.vs[g.away].push({ score: `${g.homeScore}-${g.awayScore}`, symbol: getResultSymbol(g.homeScore, g.awayScore) });
+    away.vs[g.home].push({ score: `${g.awayScore}-${g.homeScore}`, symbol: getResultSymbol(g.awayScore, g.homeScore) });
   });
 
   Object.values(stats).forEach(s => {
@@ -160,13 +95,35 @@ function getStandings() {
   });
 }
 
-// ===== 初期化（同期） =====
-games = SAMPLE_GAMES;
-calculateStats();
+async function loadData() {
+  try {
+    const res = await fetch(RESULTS_SHEET_URL);
+    const csv = await res.text();
+    const rows = csv.trim().split("\n").map(r => r.split(",").map(c => c.replace(/^"|"$/g, "").trim()));
+    const dataRows = rows.slice(1).filter(r => r[1] && r[2]);
 
-// スプレッドシートから更新を試みる（非同期）
-document.addEventListener("DOMContentLoaded", () => {
-  loadData().then(() => {
+    games = dataRows.map(r => ({
+      date: r[0],
+      home: nameToId(r[1]),
+      away: nameToId(r[2]),
+      homeScore: parseInt(r[3]) || 0,
+      awayScore: parseInt(r[4]) || 0,
+      homeAB: parseInt(r[5]) || 0,
+      homeH: parseInt(r[6]) || 0,
+      awayAB: parseInt(r[8]) || 0,
+      awayH: parseInt(r[9]) || 0,
+      homeIP: parseFloat(r[11]) || 0,
+      homeER: parseInt(r[12]) || 0,
+      awayIP: parseFloat(r[13]) || 0,
+      awayER: parseInt(r[14]) || 0
+    })).filter(g => g.home && g.away);
+
+    calculateStats();
     if (typeof renderPage === "function") renderPage();
-  });
-});
+  } catch (e) {
+    console.error("読み込み失敗", e);
+    document.body.insertAdjacentHTML("afterbegin", '<p style="background:#fee;padding:1rem;text-align:center;">データの読み込みに失敗しました</p>');
+  }
+}
+
+loadData();
