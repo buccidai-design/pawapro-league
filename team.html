@@ -73,25 +73,21 @@
         <p style="margin-top:1rem;"><a href="index.html">← 順位表に戻る</a></p>
       `;
 
-      loadLineup(team.id);
+      loadLineup(team.name);
     }
 
-    async function loadLineup(teamId) {
+    async function loadLineup(teamName) {
       const container = document.getElementById("lineup-container");
-      const sheetUrl = window.LINEUP_SHEET_URLS && window.LINEUP_SHEET_URLS[teamId];
-      
-      if (!sheetUrl) {
-        container.innerHTML = `<p style="color:#888;">オーダー表のスプレッドシートURLが未設定です。</p>`;
-        return;
-      }
+      const LINEUP_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTzYF1uFamwMz_u2mJSeP02-NYBk3pi52m6kZVD03AxDJz7fmmxYNY-juIogcnflqF_bm8WzNKARL8j/pub?output=csv";
 
       try {
-        const url = (typeof PROXY !== "undefined" ? PROXY : "https://corsproxy.io/?") + encodeURIComponent(sheetUrl);
-        const res = await fetch(url);
+        const res = await fetch(LINEUP_URL);
         const csv = await res.text();
         const rows = csv.trim().split("\n").map(r => r.split(",").map(c => c.replace(/^"|"$/g, "").trim()));
         
-        if (rows.length < 2) {
+        const teamRows = rows.slice(1).filter(r => r[0] === teamName);
+        
+        if (teamRows.length === 0) {
           container.innerHTML = "<p>オーダー表のデータがありません。</p>";
           return;
         }
@@ -102,25 +98,21 @@
               <th>打順</th>
               <th>守備位置</th>
               <th>選手名</th>
-              <th>背番号</th>
-              <th>打率</th>
-              <th>備考</th>
             </tr>
           </thead>
           <tbody>`;
         
-        for (let i = 1; i < rows.length; i++) {
-          const [order, pos, name, number, avg, note] = rows[i];
-          if (!order && !name) continue;
+        teamRows.forEach(r => {
+          const order = r[1] || "";
+          const pos = r[2] || "";
+          const name = r[3] || "";
+          if (!order && !name) return;
           html += `<tr>
-            <td>${order || ""}</td>
-            <td>${pos || ""}</td>
-            <td>${name || ""}</td>
-            <td>${number || ""}</td>
-            <td>${avg || ""}</td>
-            <td>${note || ""}</td>
+            <td>${order}</td>
+            <td>${pos}</td>
+            <td>${name}</td>
           </tr>`;
-        }
+        });
         html += "</tbody></table>";
         container.innerHTML = html;
       } catch (e) {
