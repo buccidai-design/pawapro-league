@@ -95,6 +95,9 @@ function getStandings() {
   });
 }
 
+// 初期表示用に空のデータを計算
+calculateStats();
+
 async function loadData() {
   try {
     const res = await fetch(RESULTS_SHEET_URL);
@@ -124,14 +127,11 @@ async function loadData() {
     })).filter(g => g.home && g.away);
 
     calculateStats();
-    if (typeof renderPage === "function") renderPage();
   } catch (e) {
     console.error(e);
-    const msg = document.createElement("div");
-    msg.style.cssText = "background:#fee;color:#c00;padding:1rem;text-align:center;margin:1rem;";
-    msg.textContent = "スプレッドシートの読み込みに失敗しました。公開設定を確認してください。";
-    document.body.prepend(msg);
   }
+  // 成功・失敗に関わらず描画
+  if (typeof renderPage === "function") renderPage();
 }
 
 loadData();
