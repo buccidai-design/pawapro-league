@@ -74,8 +74,8 @@ function calculateStats() {
       away.draws++; away.points += 1;
     }
 
-    home.vs[g.away].push({ score: `${g.homeScore}-${g.awayScore}`, symbol: getResultSymbol(g.homeScore, g.awayScore) });
-    away.vs[g.home].push({ score: `${g.awayScore}-${g.homeScore}`, symbol: getResultSymbol(g.awayScore, g.homeScore) });
+    home.vs[g.away].push({ score: `${g.homeScore}-${g.awayScore}`, symbol: getResultSymbol(g.homeScore, g.awayScore), isHome: true });
+    away.vs[g.home].push({ score: `${g.awayScore}-${g.homeScore}`, symbol: getResultSymbol(g.awayScore, g.homeScore), isHome: false });
   });
 
   Object.values(stats).forEach(s => {

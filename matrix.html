@@ -28,7 +28,8 @@
     <div class="card">
       <h2>星取表</h2>
       <p style="font-size:0.9rem;color:#666;margin-bottom:0.8rem;">
-        上段：○ / ● / △　｜　下段：スコア（自チーム視点）。複数対戦がある場合は縦に並べて表示。
+        上段：ホーム戦の結果　｜　下段：アウェー戦の結果<br>
+        記号（○ / ● / △）とスコア（自チーム視点）を表示。
       </p>
       <div style="overflow-x:auto;">
         <table id="matrix"></table>
@@ -49,32 +50,47 @@
 
       teams.forEach(team => {
         const s = teamStats[team.id];
-        let symbolRow = `<tr><th rowspan="2">${team.short}</th>`;
-        let scoreRow = `<tr>`;
+        
+        // ホーム行
+        let homeRow = `<tr><th rowspan="2">${team.short}</th>`;
+        // アウェー行
+        let awayRow = `<tr>`;
 
         teams.forEach(opp => {
           if (team.id === opp.id) {
-            symbolRow += `<td rowspan="2" style="background:#eee;">-</td>`;
+            homeRow += `<td rowspan="2" style="background:#eee;">-</td>`;
           } else {
             const results = s.vs[opp.id] || [];
-            if (results.length === 0) {
-              symbolRow += `<td></td>`;
-              scoreRow += `<td></td>`;
+            const homeResults = results.filter(r => r.isHome);
+            const awayResults = results.filter(r => !r.isHome);
+
+            // ホーム
+            if (homeResults.length === 0) {
+              homeRow += `<td></td>`;
             } else {
-              const symbols = results.map(r => {
+              const content = homeResults.map(r => {
                 const cls = r.symbol === "○" ? "win" : r.symbol === "●" ? "loss" : "draw";
-                return `<div class="symbol-cell ${cls}">${r.symbol}</div>`;
+                return `<div class="symbol-cell ${cls}">${r.symbol}</div><div class="score-cell">${r.score}</div>`;
               }).join("");
-              const scores = results.map(r => `<div class="score-cell">${r.score}</div>`).join("");
-              symbolRow += `<td>${symbols}</td>`;
-              scoreRow += `<td>${scores}</td>`;
+              homeRow += `<td>${content}</td>`;
+            }
+
+            // アウェー
+            if (awayResults.length === 0) {
+              awayRow += `<td></td>`;
+            } else {
+              const content = awayResults.map(r => {
+                const cls = r.symbol === "○" ? "win" : r.symbol === "●" ? "loss" : "draw";
+                return `<div class="symbol-cell ${cls}">${r.symbol}</div><div class="score-cell">${r.score}</div>`;
+              }).join("");
+              awayRow += `<td>${content}</td>`;
             }
           }
         });
 
-        symbolRow += `<td rowspan="2">${s.wins}</td><td rowspan="2">${s.losses}</td><td rowspan="2">${s.draws}</td><td rowspan="2">${s.points}</td></tr>`;
-        scoreRow += `</tr>`;
-        table.innerHTML += symbolRow + scoreRow;
+        homeRow += `<td rowspan="2">${s.wins}</td><td rowspan="2">${s.losses}</td><td rowspan="2">${s.draws}</td><td rowspan="2">${s.points}</td></tr>`;
+        awayRow += `</tr>`;
+        table.innerHTML += homeRow + awayRow;
       });
     }
   </script>
