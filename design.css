@@ -1,0 +1,120 @@
+/* DESIGN 3 — MODERN STAT CARD (MLB.com / ESPN scoreboard & stats) — パワプロ2026 9チームリーグ */
+:root{--n:#0A1A2F;--n2:#12294a;--r:#E4002B;--c:#00A3E0;--bg:#F2F4F8;--line:#D8DEE8;--tx:#13213a;}
+body{font-family:'Noto Sans JP','Hiragino Sans',sans-serif !important;color:var(--tx);background:var(--bg) !important;font-weight:500}
+header h1,header p,nav a,h2,h3,.stats,.match-score,.match-date,.match-teams,.symbol-cell,th,.team-card a,footer{font-family:'Barlow Condensed','Noto Sans JP',sans-serif}
+
+/* hero-style header with diagonal cut */
+header{position:relative;overflow:hidden;text-align:left !important;
+  padding:3.6rem max(1.2rem, calc((100% - 1200px)/2 + 1rem)) 3.8rem !important;
+  border-top:4px solid var(--r);
+  background:linear-gradient(105deg,var(--n) 0 66%,transparent 66%),linear-gradient(105deg,transparent 0 66%,var(--r) 66% 68%,var(--n2) 68% 100%) !important;
+  box-shadow:0 2px 0 var(--c),0 8px 20px rgba(10,26,47,.3) !important}
+header::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(105deg,transparent 0 22px,rgba(255,255,255,.035) 22px 24px);pointer-events:none}
+header::after{content:"";position:absolute;right:8%;top:18%;bottom:18%;width:14%;
+  background:linear-gradient(180deg,var(--c) 0 10px,transparent 10px 24px,var(--c) 24px 32px,transparent 32px 46px,var(--r) 46px 54px,transparent 54px);
+  opacity:.9;transform:skewX(-14deg);-webkit-mask:linear-gradient(90deg,#000,transparent);mask:linear-gradient(90deg,#000,transparent);pointer-events:none}
+header h1{position:relative;z-index:1;font-size:3.6rem !important;font-weight:900;letter-spacing:.01em !important;line-height:1.1;
+  border-left:10px solid var(--r);padding-left:1.1rem;display:inline-block}
+header p{position:relative;z-index:1;font-size:1.25rem !important;font-weight:700;color:#cfe9fa;opacity:1 !important;padding-left:1.6rem;margin-top:.7rem !important;letter-spacing:.02em}
+
+/* nav */
+nav{background:var(--n) !important;justify-content:flex-start !important;gap:0 !important;
+  padding:0 max(1rem, calc((100% - 1200px)/2 + 1rem)) !important;border-bottom:1px solid #26416b}
+nav a{color:#cfd9ea !important;border-radius:0 !important;padding:.85rem 1.1rem !important;font-weight:700;letter-spacing:.06em;font-size:1.05rem !important;
+  border-bottom:4px solid transparent;border-top:4px solid transparent;white-space:nowrap}
+nav a:hover{color:#fff !important;background:rgba(255,255,255,.07) !important;border-bottom-color:var(--c)}
+nav a.active{background:var(--r) !important;color:#fff !important;border-bottom-color:var(--r)}
+
+/* layout + cards */
+.container{margin:2rem auto !important}
+.card{background:#fff !important;border-radius:4px !important;border:1px solid var(--line);border-top:4px solid var(--c);
+  box-shadow:0 2px 8px rgba(10,26,47,.06) !important;padding:1.3rem 1.4rem !important}
+.container > .card:nth-of-type(even){border-top-color:var(--r)}
+#teams-detail > .card{border-top-color:var(--n)}
+#teams-detail > .card:nth-child(3n+2){border-top-color:var(--r)}
+#teams-detail > .card:nth-child(3n){border-top-color:var(--c)}
+
+h2{display:flex !important;align-items:center;gap:.75rem;text-align:left;color:var(--n) !important;font-size:2.1rem !important;font-weight:800;letter-spacing:.02em;
+  border-bottom:0 !important;padding-bottom:0 !important;margin-bottom:1rem !important}
+h2::before{content:"";width:10px;height:1.05em;background:var(--r);display:block;flex:none;transform:skewX(-14deg)}
+h2::after{content:"";flex:1;height:2px;background:var(--line);display:block}
+h3{color:var(--n) !important;font-weight:800;letter-spacing:.02em;font-size:1.45rem}
+h3[style]{font-size:1.6rem}
+p{color:var(--tx)}
+
+/* team cards */
+.team-grid{gap:1rem !important}
+.team-card{position:relative;background:#fff !important;border-radius:4px !important;border:1px solid var(--line);border-top:4px solid var(--n);
+  box-shadow:0 1px 3px rgba(10,26,47,.1) !important;padding:1.1rem 1.2rem 1.2rem !important;transition:transform .2s, box-shadow .2s}
+.team-card:nth-child(3n+2){border-top-color:var(--r)}
+.team-card:nth-child(3n){border-top-color:var(--c)}
+.team-card:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(10,26,47,.16) !important}
+.team-card h3{font-size:1.45rem;margin-bottom:.45rem !important}
+.team-card p{color:#44546f;font-size:.92rem}
+.stats{margin:.5rem 0 !important;gap:.5rem}
+.stats span{background:var(--bg);border-radius:3px;padding:.15rem .6rem;font-weight:700;font-size:1rem;letter-spacing:.03em;color:var(--n);white-space:nowrap}
+a{color:#0369a1}
+.team-card a[style],.card a{font-weight:700;font-size:.95rem !important}
+.team-card a[style]{color:var(--c) !important;background:rgba(0,163,224,.09);padding:.15rem .6rem;border-radius:20px;text-decoration:none;display:inline-block;margin-top:.3rem}
+
+/* scoreboard tables */
+table{font-size:.95rem !important;border-collapse:separate !important;border-spacing:0}
+th,td{border:0 !important;border-bottom:1px solid #e6eaf1 !important;padding:.5rem .45rem !important}
+th{background:var(--n) !important;color:#fff !important;letter-spacing:.06em;font-weight:700;font-size:1.02em;border-bottom:3px solid var(--r) !important}
+tr:nth-child(even){background:#f6f8fb !important}
+tbody tr:hover{background:#e8f4fc !important}
+#standings td{font-variant-numeric:tabular-nums}
+#standings td a{font-weight:700;text-decoration:none}
+#standings td a:hover{text-decoration:underline}
+#standings td:first-child{font-family:'Barlow Condensed','Noto Sans JP',sans-serif;font-weight:800;font-size:1.2em;color:var(--n)}
+#standings tr.rank-1{background:#fff !important;box-shadow:inset 5px 0 0 var(--r)}
+#standings tr.rank-1 td:first-child{color:var(--r)}
+#standings tr.rank-2{background:#f6f8fb !important;box-shadow:inset 5px 0 0 var(--n)}
+#standings tr.rank-3{background:#fff !important;box-shadow:inset 5px 0 0 #4a6a94}
+#standings tr.rank-3 td:first-child{color:#4a6a94}
+#standings td strong{color:var(--n);font-family:'Barlow Condensed','Noto Sans JP',sans-serif;font-size:1.2em}
+
+/* star matrix */
+#matrix th{border-right:1px solid #26416b !important}
+#matrix td{border-right:1px solid #e6eaf1 !important}
+#matrix td[style]{background:var(--n2) !important;color:#8fa4c6}
+#matrix .symbol-cell{font-size:1.25rem !important;font-weight:800;line-height:1.1}
+#matrix .score-cell{color:#53627d !important;font-family:'Barlow Condensed','Noto Sans JP',sans-serif;font-size:.85rem !important;font-weight:600}
+.win{color:#0a8f4b !important}
+.loss{color:#13213a !important}
+.draw{color:#6b7890 !important}
+
+/* lineup + detail tables */
+#lineup-container table td:first-child{font-family:'Barlow Condensed','Noto Sans JP',sans-serif;font-weight:800;color:var(--n);font-size:1.1em}
+#team-detail h3{border-left:5px solid var(--r);padding-left:.6rem}
+
+/* match cards */
+.match-card{background:#fff !important;border-radius:3px !important;border:1px solid var(--line);border-left:4px solid var(--n) !important;
+  box-shadow:0 1px 3px rgba(10,26,47,.08) !important;padding:1rem 1.2rem !important}
+.match-card:nth-child(3n+2){border-left-color:var(--r) !important}
+.match-card:nth-child(3n){border-left-color:var(--c) !important}
+.match-date{font-weight:600;letter-spacing:.04em;color:#53627d !important}
+.match-teams{color:var(--n);font-size:1.25rem !important;font-weight:700 !important}
+.match-score{display:inline-block;color:var(--n) !important;background:var(--bg);padding:.05rem .7rem;border-radius:3px;font-weight:800 !important;font-size:1.7rem !important;letter-spacing:.04em}
+.match-card > div[style]{color:#44546f !important;font-size:.9rem !important}
+
+footer{background:var(--n) !important;color:#8fa4c6 !important;border-top:4px solid var(--c) !important;text-align:left !important;
+  padding:1.8rem max(1.2rem, calc((100% - 1200px)/2 + 1rem)) !important;letter-spacing:.04em;font-weight:600}
+
+@media (max-width:768px){
+  header{padding:2.4rem 1rem 2.6rem !important;background:linear-gradient(180deg,var(--n),var(--n2)) !important;border-bottom:4px solid var(--r)}
+  header::after{display:none}
+  header h1{font-size:2.25rem !important;border-left-width:8px;padding-left:.8rem}
+  header p{font-size:1.02rem !important;padding-left:1.1rem}
+  nav{flex-wrap:wrap !important;justify-content:flex-start !important;padding:0 .3rem !important}
+  nav::-webkit-scrollbar{display:none}
+  nav a{flex:none;padding:.6rem .75rem !important;font-size:.95rem !important;border-top:0}
+  .container{margin:1.2rem auto !important;padding:0 .7rem !important}
+  .card{padding:1rem .8rem !important}
+  h2{font-size:1.7rem !important}
+  table{font-size:.8rem !important}
+  th,td{padding:.35rem .2rem !important}
+  #matrix .symbol-cell{font-size:1.05rem !important}
+  #matrix .score-cell{font-size:.68rem !important}
+  footer{padding:1.5rem 1rem !important}
+}
